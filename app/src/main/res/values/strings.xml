@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Проекты Claude</string>
+    <string name="pair_title">Подключение к панели</string>
+    <string name="pair_text">Откройте панель на маке, нажмите «Телефон», затем «Показать код привязки» и отсканируйте его. Tailscale должен быть включён и на маке, и на телефоне.</string>
+    <string name="pair_scan">Сканировать код привязки</string>
+    <string name="pair_paste">Вставить ссылку привязки</string>
+    <string name="pair_failed">Не удалось привязать: %1$s</string>
+    <string name="pair_bad_link">Это не код привязки панели</string>
+    <string name="pair_not_tailnet">Адрес в коде не из сети Tailscale</string>
+    <string name="offline_title">Нет связи с маком</string>
+    <string name="offline_text">Проверьте, что Tailscale включён на телефоне, а мак не спит и подключён к сети.</string>
+    <string name="retry">Повторить</string>
+    <string name="unpair">Отвязать телефон</string>
+    <string name="unpaired">Телефон отвязан на маке. Привяжите его заново.</string>
+    <string name="channel_name">Ответы Claude</string>
+    <string name="channel_desc">Claude закончил отвечать в чате проекта</string>
+</resources>

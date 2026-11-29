@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The dashboard is reached over Tailscale (100.64.0.0/10). WireGuard already
+  encrypts that traffic end to end, so plain HTTP inside the tailnet is fine.
+  Android cannot scope cleartext to an IP range, so the app checks the address
+  itself (Pairing.isTailnet) and never talks to anything else.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
