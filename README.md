@@ -1,6 +1,6 @@
 # Claude Dashboard for Android
 
-An Android app for [claude-dashboard](https://github.com/tym83), a local web dashboard of Claude Code projects that runs on a Mac.
+An Android app for claude-dashboard, a local web dashboard of Claude Code projects that runs on a Mac.
 The app shows the same project cards, roadmaps with checkboxes and per-project chats with Claude, and it notifies you when Claude finishes an answer.
 
 [Русская версия](README.ru.md)
