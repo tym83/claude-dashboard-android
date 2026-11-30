@@ -52,14 +52,13 @@ adb shell input swipe 540 2000 540 300 600
 shot 04-cards 3
 
 adb shell am start -n "$PKG/.MainActivity" --es project project_sheeternetes --es view overview
-shot 05-project 8
+shot 05-project 6
+adb shell input swipe 540 2000 540 700 600
+shot 05b-roadmap 3
 adb shell am start -n "$PKG/.MainActivity" --es project project_kuberoot --es view chat
 shot 06-chat 8
 
-# An unknown project in the link opens the plain page; then switch to the aeman tab.
-adb shell am start -n "$PKG/.MainActivity" --es project none --es view overview
-sleep 8
-tap_text "Задачи aeman" || true
+adb shell am start -n "$PKG/.MainActivity" --es page aeman
 shot 07-aeman 4
 
 adb shell am start -n "$PKG/.MainActivity" -a io.github.tym83.claudedash.CHECK_NOW
@@ -70,3 +69,10 @@ demo notifications -e visible true
 adb shell cmd statusbar expand-notifications
 shot 08-notification 4
 adb shell cmd statusbar collapse
+adb shell input keyevent KEYCODE_HOME
+sleep 2
+# Tapping the notification after leaving the app must land in the project's chat.
+adb shell am start -n "$PKG/.MainActivity" --es page projects
+sleep 4
+adb shell am start -n "$PKG/.MainActivity" --es project project_kuberoot --es view chat
+shot 09-from-notification 6

@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var pairing: Pairing
     private lateinit var root: FrameLayout
     private var web: WebView? = null
+    private var pendingScript: String? = null
 
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -80,13 +81,34 @@ class MainActivity : ComponentActivity() {
                 .enqueue(androidx.work.OneTimeWorkRequestBuilder<NotifyWorker>().build())
             return false
         }
+        if (!pairing.paired) return false
+        val page = intent?.getStringExtra(EXTRA_PAGE)
+        if (page == "projects" || page == "aeman") {
+            run("S.page = '$page'; localStorage.setItem('page', '$page'); if (S.detail) closeDetail(); render(); scrollTo(0, 0)", null)
+            return true
+        }
         val project = intent?.getStringExtra(EXTRA_PROJECT)
-        if (!project.isNullOrEmpty() && pairing.paired) {
-            val view = intent.getStringExtra(EXTRA_VIEW) ?: "chat"
-            showWeb(if (view == "overview") "#$project" else "#$project/$view")
+        if (!project.isNullOrEmpty() && Regex("""[\w-]+""").matches(project)) {
+            val view = intent.getStringExtra(EXTRA_VIEW)?.takeIf { it == "overview" || it == "chat" } ?: "chat"
+            run("openDetail('$project', '$view')", if (view == "overview") "#$project" else "#$project/$view")
             return true
         }
         return false
+    }
+
+    /**
+     * Runs a script in the loaded page, or loads the page first. Changing only the
+     * hash of an already open page does not reopen it, so a notification tap or a
+     * link has to call into the page directly.
+     */
+    private fun run(script: String, fragment: String?) {
+        val w = web
+        if (w == null) {
+            showWeb(fragment)
+            if (fragment == null) pendingScript = script
+            return
+        }
+        w.evaluateJavascript(script, null)
     }
 
     // ------------------------------------------------------------ pairing
@@ -201,6 +223,13 @@ class MainActivity : ComponentActivity() {
         }
 
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) = Unit
+
+        override fun onPageFinished(view: WebView, url: String?) {
+            val script = pendingScript ?: return
+            pendingScript = null
+            // Give the page's own start-up a moment before switching it.
+            view.postDelayed({ view.evaluateJavascript(script, null) }, 800)
+        }
     }
 
     // ------------------------------------------------------------ small views
@@ -235,6 +264,7 @@ class MainActivity : ComponentActivity() {
     companion object {
         const val EXTRA_PROJECT = "project"
         const val EXTRA_VIEW = "view"
+        const val EXTRA_PAGE = "page"
         const val ACTION_CHECK_NOW = "io.github.tym83.claudedash.CHECK_NOW"
     }
 }
