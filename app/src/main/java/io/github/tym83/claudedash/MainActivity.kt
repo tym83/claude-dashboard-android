@@ -74,9 +74,16 @@ class MainActivity : ComponentActivity() {
             pairWith(data.toString())
             return true
         }
+        if (BuildConfig.DEBUG && intent?.action == ACTION_CHECK_NOW) {
+            // Screenshot runs: poll the dashboard now instead of waiting for the 15-minute job.
+            androidx.work.WorkManager.getInstance(this)
+                .enqueue(androidx.work.OneTimeWorkRequestBuilder<NotifyWorker>().build())
+            return false
+        }
         val project = intent?.getStringExtra(EXTRA_PROJECT)
         if (!project.isNullOrEmpty() && pairing.paired) {
-            showWeb("#$project/chat")
+            val view = intent.getStringExtra(EXTRA_VIEW) ?: "chat"
+            showWeb(if (view == "overview") "#$project" else "#$project/$view")
             return true
         }
         return false
@@ -227,5 +234,7 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_PROJECT = "project"
+        const val EXTRA_VIEW = "view"
+        const val ACTION_CHECK_NOW = "io.github.tym83.claudedash.CHECK_NOW"
     }
 }

@@ -41,9 +41,14 @@ class Pairing(context: Context) {
             return Link(url, code)
         }
 
-        /** True when the URL points into the Tailscale address range 100.64.0.0/10. */
+        /**
+         * True when the URL points into the Tailscale address range 100.64.0.0/10.
+         * Debug builds also accept loopback, so the app can be photographed on an
+         * emulator against a local fixture (adb reverse).
+         */
         fun isTailnet(url: String): Boolean {
             val host = Uri.parse(url).host ?: return false
+            if (BuildConfig.DEBUG && host == "127.0.0.1") return true
             if (!Regex("""\d+\.\d+\.\d+\.\d+""").matches(host)) return false
             val addr = InetAddress.getByName(host) as? Inet4Address ?: return false
             val b = addr.address
